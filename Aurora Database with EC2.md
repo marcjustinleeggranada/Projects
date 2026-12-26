@@ -9,64 +9,32 @@
 
 ---
 
-## Connect a Web App to Amazon Aurora
+I set up an Aurora database cluster on AWS (Amazon Web Services) and linked it to an EC2 (Elastic Compute Cloud) server that will run a web app. It took about an hour, and most of that was waiting for the cluster to come up.
 
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-databases-aurora_44443546)
+I expected to spend the time writing security group rules so the two could talk. AWS did that part for me.
 
----
+## Starting the database
 
-## Introducing Today's Project!
+I picked Aurora with MySQL compatibility, the Dev/Test template and the serverless option.
 
-### What is Amazon Aurora?
+![Create database form with Aurora MySQL, Dev/Test and Aurora serverless selected](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-databases-aurora_44443546)
 
-Amazon Aurora is a fully managed, high-performance relational database engine built for the cloud that is fully compatible with MySQL and PostgreSQL. It is incredibly useful because it automatedly manages complex tasks like provisioning, patching, and backups, while delivering up to five times the throughput of standard MySQL by using an auto-scaling storage system and multi-node database clusters for high availability.
+Aurora makes sense for apps that can't go down. It runs as a cluster: one writer instance handles changes and read replicas can take the queries. If the writer fails, Aurora promotes a replica.
 
-### How I used Amazon Aurora in this project
+## Then I had to stop
 
-In today's project, I used Amazon Aurora to deploy a highly available relational database cluster and configure its network pathways to securely communicate with an Amazon EC2 instance. By taking advantage of AWS's automated connectivity features, I established a secure link between our compute and database tiers, laying down a robust, scalable backend infrastructure designed to host and manage dynamic application data.
+Halfway through the form, there's an option to connect the database to an EC2 server. I didn't have one yet, so I left the database and launched the server first.
 
-### One thing I didn't expect in this project was...
+![EC2 launch summary: one t2.micro instance running Amazon Linux 2023](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-databases-aurora_91b9fd1g)
 
-One thing I didn't expect in this project was how seamlessly AWS automates the network integration between separate compute resources and our backend relational database. I expected to manually configure subnet groups and write complex rules for our security groups to bridge the two; instead, simply selecting our target EC2 instance inside the Amazon Aurora setup console allowed the platform to automatically provision the necessary security group rules behind the scenes, completely bypassing the typical manual troubleshooting required to get database traffic flowing securely.
+I made a new key pair for it, since that's how I log in over SSH (Secure Shell). I also noted the server's public DNS (Domain Name System) name. I need both to connect.
 
-### This project took me...
+## Back to the database
 
-This project took me approximately 1 hour to complete. Most of the time was spent waiting for the Amazon Aurora database cluster to provision in the background, while launching the Amazon EC2 instance and setting up the automated integration between both resources went incredibly quickly.
+With the server running, I chose "Connect to an EC2 compute resource" and picked it from the list. AWS added the security groups to both sides by itself.
 
----
-
-## In the first part of my project...
-
-### Creating an Aurora Cluster
-
-In this step, I will create an Amazon Aurora relational database cluster from scratch. I am doing this to establish a highly scalable and resilient data tier for my cloud architecture, which will allow me to understand how database engines operate in AWS and practice configuring secure, production-ready cluster settings before connecting it to a compute resource.
-
-Amazon Aurora is a good choice when you need a highly scalable, high-performance relational database that can handle large-scale enterprise workloads with maximum uptime. It is ideal for critical business applications requiring high availability, automatic scaling, and fast read replicas to distribute query traffic. Because it leverages a multi-node database cluster design, it is perfect for scenarios where you need automated failover protection and seamless recovery without manual intervention.
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-databases-aurora_44443546)
+![Connectivity settings linking the database to the nextwork-ec2-instance-web-server instance](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-databases-aurora_1fddb0b5)
 
 ---
 
-## Halfway through I stopped!
-
-I stopped creating my Amazon Aurora database because I needed to launch my target Amazon EC2 compute resource first. Since the AWS Management Console encourages choosing a target host to automatically handle networking, pausing the database setup allowed me to deploy the web server first, ensuring I could seamlessly link the database cluster to my active EC2 instance during the connectivity phase.
-
-### Features of my EC2 instance
-
-I created a new key pair for my Amazon EC2 instance to ensure secure administrative access to the virtual machine. Because cloud-hosted servers do not use traditional passwords, this key pair acts as my digital login credentials, enabling me to establish an encrypted SSH connection to safely manage, configure, and update my web application using the downloaded private key file.
-
-When I created my EC2 instance, I took particular note of the Public IPv4 DNS and the key pair name. The Public IPv4 DNS is critical because it acts as the public address of my virtual server on the internet, while the key pair acts as the unique cryptographic key required to secure my login. Both details are essential because knowing the location of my server is useless without the digital keys needed to establish a secure SSH connection and access its command line.
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-databases-aurora_91b9fd1g)
-
----
-
-## Then I could finish setting up my database
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-databases-aurora_1fddb0b5)
-
-Aurora Database uses clusters because grouping multiple database instances together ensures continuous data availability and high resilience. By combining a single writer instance for modifying data with multiple read replicas for handling queries, the database cluster can distribute heavy workloads efficiently. Furthermore, if the primary instance encounters a failure, Amazon Aurora can trigger an automatic failover to promote one of the backups, keeping the application online without manual intervention.
-
----
-
----
+*Project from [NextWork](http://nextwork.ai/projects/aws-databases-aurora)*

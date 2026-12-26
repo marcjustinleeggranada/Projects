@@ -9,92 +9,61 @@
 
 ---
 
----
+I built an API (Application Programming Interface) that answers questions about me, using a small AI (Artificial Intelligence) model running on my own computer. It took about 2 hours, and a lot of that was fighting Windows.
 
-## Introducing Today's Project!
+It uses RAG (Retrieval-Augmented Generation): find the right text first, then give it to the model along with the question.
 
-In this project, I'm going to build a local RAG API using FastAPI and ChromaDB. This will help me understand how to load private documents into a vector database, perform semantic search, and generate accurate AI answers locally. I'm interested in this because mastering Retrieval-Augmented Generation allows me to build secure, cost-effective AI assistants tailored to custom datasets.
+## Doing it by hand first
 
-### Key tools and concepts
+I asked the model about my career goal without giving it any information. I got a long, generic list.
 
-I tested my multi-user queries by registering Jordan's profile using the POST endpoint and then querying the GET /ask endpoint with Jordan's username. The filter works because ChromaDB applies a strict metadata filter during search, matching the user parameter to ensure the RAG pipeline only retrieves and references document chunks belonging exclusively to that specific user.
+![The model's generic ten-step answer about career goals](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/ai-devops-api_v3j7x5b9)
 
-### Challenges and wins
+Then I pasted facts from my profile into the prompt and asked again. Much better. That's all RAG is, and the rest of the project was automating it.
 
-This project took me approximately 2 hours to complete. The most challenging part was resolving Windows-specific environment bottlenecks, which included downgrading to stable Python 3.11 to install precompiled hnswlib C++ binaries, managing active SQLite database file locks, and forcing the pure-Python SegmentAPI engine in ChromaDB to completely bypass silent Rust-compiled core deadlocks during document ingestion.
+I used two models through Ollama:
 
----
+- `nomic-embed-text` turns text into numbers, so text with a similar meaning can be found.
+- `qwen2.5:0.5b` reads what was found and writes the answer.
 
-## Performing RAG Manually
+## The knowledge base
 
-In this step, I'm going to set up my local Python project with a virtual environment, install dependencies like FastAPI and ChromaDB, and pull the nomic-embed-text embedding model. RAG stands for Retrieval-Augmented Generation, which is an AI pipeline that retrieves relevant context from documents and uses it to augment the prompt so an LLM can generate accurate, grounded answers.
+I wrote a short profile about my background and goals. A Python script splits it up and stores it in ChromaDB, a database made for searching by meaning.
 
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/ai-devops-api_v3j7x5b9)
+![Script output: Loaded 4 chunks from profile.txt](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/ai-devops-api_g3h7m2r5)
 
-### Understanding the three parts of RAG
+## What broke
 
-I performed RAG manually by first asking a question directly to the local LLM to observe a generic or inaccurate response, manually finding the relevant facts in my profile document, and then pasting those facts directly into a new prompt alongside my question to get a grounded, accurate answer. The three parts of this process are Retrieval (searching and finding the relevant text), Augmentation (combining the retrieved context with the user query into a structured prompt), and Generation (submitting the enriched prompt to the model to produce the final response).
+Windows did not like ChromaDB. I had to:
 
-### Comparing the two AI models
+- go down to Python 3.11, so `hnswlib` could install without being compiled
+- deal with locks on the SQLite database file
+- switch ChromaDB to its Python-only engine, because the Rust one froze while loading documents
 
-The key difference I noticed is that nomic-embed-text is an embedding model designed to convert text into mathematical vectors so we can perform search based on meaning, whereas qwen2.5:0.5b is a generative chat model designed to understand a prompt and write conversational answers. In a RAG pipeline, the embedding model acts as the search engine to find relevant context, and the chat model reads that context to generate the final response.
+## The API
 
----
+With FastAPI I made an `/ask` endpoint. It finds the two closest chunks, puts them in the prompt and returns the answer.
 
-## Building a Personal Knowledge Base
+I asked for my name. It found the right text, "My name is Marc", and then said this:
 
-In this step, I'm going to write a personal profile document and build a Python script to load, chunk, and store it. Embeddings are numerical vector representations of text that capture its semantic meaning, allowing a vector database like ChromaDB to perform semantic search to find the most relevant context for a question instead of relying on exact keyword matches.
+> Hello! Your full name as provided by Qwen is "Marc." You are a name used in various contexts like on social media or for educational purposes.
 
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/ai-devops-api_g3h7m2r5)
+The name is right and the rest is nonsense. The search worked. The model is just tiny.
 
-### Creating the profile document
+![The /ask response with its answer and the two chunks it used](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/ai-devops-api_j5m1r8t2)
 
-I included information about my background, current learning goals in cloud computing, and my target career as an AI or DevOps engineer. This custom context will be converted into vector embeddings and stored in ChromaDB. When I query the API, the RAG pipeline will retrieve this specific data to augment the prompt, enabling qwen2.5:0.5b to generate accurate, personalized answers about my skills and experience rather than hallucinating or giving generic responses.
+## More than one person
 
-### How semantic search finds relevant chunks
+I added a `POST /documents` endpoint so other people can have a profile too. I registered a test user named Jordan.
 
-When I ask a question, ChromaDB converts my question into a vector embedding using the same embedding model that processed the profile. It then compares this vector against the stored document vectors and calculates which chunks are mathematically closest in high-dimensional space. Through this semantic search, it retrieves the chunks with the most similar meaning, rather than just matching exact keywords.
+![Registering Jordan's profile, stored as 4 chunks](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/ai-devops-api_d5g9k3n7)
 
----
+Every chunk is saved with its owner's name, and the search filters by it. When I asked about Jordan's hobbies, I only got Jordan's: rock climbing, Italian cooking and chess.
 
-## Creating the RAG API with FastAPI
+![Answer about Jordan's hobbies, using only Jordan's chunks](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/ai-devops-api_r8t2w6y1)
 
-In this step, I'm going to build an API that implements a complete RAG pipeline by creating a FastAPI application with a custom GET endpoint. This endpoint will query ChromaDB for context, construct an augmented prompt, and generate answers using Ollama. I'll test it using Swagger UI, an interactive API playground that allows me to execute questions directly in my browser and verify the grounded responses.
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/ai-devops-api_j5m1r8t2)
-
-### How the /ask endpoint works
-
-When a question comes in, my endpoint first retrieves the top two most relevant document chunks from ChromaDB using semantic search. Second, it augments the prompt by combining those retrieved chunks with the original question into a structured template. Finally, it generates a grounded response by sending this context-rich prompt to the local qwen2.5:0.5b model via Ollama before returning the final answer and context back to the user.
-
-### Testing with Swagger UI
-
-I tested my API by asking "What is my name?". The AI answered with "Hello! Your full name as provided by Qwen is \"Marc.\" You are a name used in various contexts like on social media or for educational purposes.", accurately identifying me rather than making up a generic response. The context used was a semantic chunk retrieved from ChromaDB containing my personal biography details from my profile, which was passed by FastAPI to augment the prompt before Ollama generated the final response.
+Next I want to put it in a Docker container and deploy it.
 
 ---
 
-## Extending to a Multi-User AI Directory
-
-In this project extension, I'm adding multi-user support because it allows a single deployment of my API to securely serve multiple individuals without crossing their private data. Multi-tenancy means partitioning a shared database so that different users, or tenants, are completely isolated from one another. By updating my FastAPI endpoints and using ChromaDB metadata filtering, I can ensure that when a user asks a question, the RAG pipeline only retrieves and references document chunks belonging to their specific profile.
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/ai-devops-api_d5g9k3n7)
-
-### Adding the POST /documents endpoint
-
-In this project extension, I added a POST endpoint that allows new users to dynamically register and upload their private biographies to the shared database. Metadata filtering allows my FastAPI code to query ChromaDB using a specific user filter, ensuring that the retrieved document chunks are completely isolated. This guarantees that when a tenant asks a question, the RAG pipeline only retrieves and references context belonging exclusively to their profile.
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/ai-devops-api_r8t2w6y1)
-
-### Verifying multi-user filtering
-
-I tested multi-user queries by registering a profile for a new user named Jordan using the POST endpoint, then querying the API with Jordan's username. The filter works because ChromaDB applies a strict metadata filter matching the username parameter during the search, which successfully isolates Jordan's vector embeddings and document chunks from other users' data and ensures the local AI is only supplied with context belonging to that specific tenant.
-
----
-
-## Wrapping Up
-
-I did this project today to learn how to build and deploy a secure local RAG pipeline programmatically using FastAPI, ChromaDB, and Ollama to search and query my own profile. Another skill I want to learn is containerizing my completed application using Docker and deploying it using automated CI/CD pipelines to build professional DevOps experience.
-
----
-
----
+*Project from [NextWork](http://nextwork.ai/projects/ai-devops-api)*

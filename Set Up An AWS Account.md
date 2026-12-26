@@ -9,72 +9,32 @@
 
 ---
 
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-account-setup_r6s1t7u3)
+I set up my own AWS (Amazon Web Services) account, with billing alerts and MFA (Multi-Factor Authentication) turned on before building anything in it. It took about 20 minutes. The hardest part was finding my way between the different sections of the console.
+
+![AWS Console Home showing $120.00 in credits, 181 days remaining and $0.00 spent this month](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-account-setup_r6s1t7u3)
+
+## Creating the account
+
+Signing up meant verifying my Gmail address, setting a password, picking an account plan and adding a payment method. AWS asks for payment details up front to check there's a real person behind the account. I went with the Basic support plan, which covers the documentation, forums and Trusted Advisor checks.
+
+The first login is the root user, and it can do anything in the account. If someone gets that password, they have the master key, so I gave it a strong one.
+
+## Billing alerts
+
+I didn't want a practice project to turn into a bill. I turned on Free Tier alerts, which email me at 85% of a limit, so I have time to shut something down before I get charged.
+
+As a second safety net I made a CloudWatch alarm on estimated charges. It goes off once they reach 1.
+
+![CloudWatch alarm in the OK state with the condition EstimatedCharges >= 1 for 1 datapoint within 6 hours](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-account-setup_j6k1l7m3)
+
+## MFA on the root user
+
+I paired the root user with Google Authenticator. Logging in now needs the password plus a 6-digit code that keeps changing, so a leaked password isn't enough by itself.
+
+The IAM (Identity and Access Management) dashboard shows no open security recommendations: the root user has MFA and no active access keys.
+
+![IAM dashboard with green checks for root user MFA and no active root access keys](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-account-setup_e3f7g2h8)
 
 ---
 
-## Introducing Today's Project!
-
-In this project, I'm going to set up my AWS account, including the billing and enabling free tier alerts
-
-### Key tools and concepts
-
-The key tools I used was the AWS Management Console,  Key concepts I learnt include how to manage an AWS Account, recognizing the importance of root user credentials, setting up billing alerts along with multi-factor authentication and understanding the services and usage limits of AWS Free Tier
-
-### Challenges and wins
-
-This project took me approximately 20 minutes The most challenging part was navigating between different sections.
-
----
-
-## Creating My AWS Account
-
-In this step, I'm going to Sign up for a new AWS account by verifying my email address and creating a strong user password
-
-### Understanding the root user
-
-I learned that a root user is the main account with full access to everything in the AWS account, a strong password is important because if your password is compromised it would allow the unauthorized user to basically have a master key to your account.
-
----
-
-## Setting Up Billing and Payment
-
-In this step, I'm going to set up my billing by choosing my account plan along with some other required information.
-
-### Why AWS requires a payment method
-
-I learned that AWS requires a payment method because it needs you to prove that you are a real human before using their services.
-
----
-
-## Completing Account Activation
-
-In this step, I'm going to verify my identity and select a support plan to activate my account.
-
-### Identity verification and support plan
-
-I verified my identity by using my Gmail account and verifying it through its website. The Basic support plan includes access to AWS documentation, forums and AWS Trusted Advisor checks.
-
----
-
-## Enabling Free Tier Alerts
-
-In this step, I'm going to enable my free tier alerts in order to not be charged for my NextWork projects. And as an extra safety net, I'm going to set up my billing alerts so that AWS emails me if i ever get close to a Free Tier limit.
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-account-setup_j6k1l7m3)
-
-### Why usage alerts matter
-
-I set up usage alerts because once my usage reaches 85% of the free trial limit, it gives me time to stop or adjust my usage before any charges apply
-
----
-
-## Securing the Account with MFA
-
-To enable MFA, I used the google authenticator app in order to sync them both with each other. The authenticator app works by giving me 6 digit numbers which i need to input before the said 6 digit numbers change.
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-account-setup_e3f7g2h8)
-
----
-
----
+*Project from [NextWork](http://nextwork.ai/projects/aws-account-setup)*

@@ -9,134 +9,66 @@
 
 ---
 
-## VPC Peering
+I built two separate VPCs (Virtual Private Clouds) on AWS (Amazon Web Services) and connected them privately, so a server in one could ping a server in the other without touching the internet. It took about 60 minutes.
 
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-peering_88727bef)
+I thought creating the peering connection would be enough. It wasn't. I also had to add routes on both sides and open the second server's security group before a ping got through.
 
----
+## Two networks
 
-## Introducing Today's Project!
+I used the VPC wizard to make both:
 
-### What is Amazon VPC?
+- NextWork-1: `10.1.0.0/16`
+- NextWork-2: `10.2.0.0/16`
 
-Amazon VPC is a service that lets you provision a logically isolated virtual network within the AWS Cloud. It is useful because it gives you complete control over your cloud environment, allowing you to customize features like subnets, route tables, and security groups to isolate and protect your resources from unauthorized public internet access.
+The ranges can't overlap. If they did, AWS wouldn't know which network an address belongs to.
 
-### How I used Amazon VPC in this project
+![Resource map of NextWork-2-vpc with one public subnet and an internet gateway](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-peering_11111111)
 
-In today's project, I used Amazon VPC to provision two separate, isolated virtual networks with unique CIDR blocks and connected them using a VPC peering connection. I then updated the route tables for both networks to route cross-VPC traffic and modified security groups to permit ICMP traffic, enabling secure, private communication between my EC2 instances without sending data over the public internet.
+Then I launched an EC2 (Elastic Compute Cloud) server in each. I skipped key pairs since I was going to use EC2 Instance Connect, which handles the keys itself.
 
-### One thing I didn't expect in this project was...
+## Connecting them
 
-One thing I didn't expect in this project was that establishing a VPC peering connection doesn't automatically enable traffic flow. I was surprised that I had to manually configure reciprocal paths in the route tables for both networks and explicitly allow ICMP traffic in the destination security groups before a simple ping command would succeed.
+VPC 1 sent the peering request, so it's the requester. VPC 2 is the accepter, and since I own both, I accepted my own request.
 
-### This project took me...
+![Creating the peering connection VPC 1 <> VPC 2](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-peering_1cbb1b88)
 
-This project took me about 60 minutes to complete, as it was highly rewarding to configure the VPC peering connection, update both route tables, and troubleshoot the security group rules until my EC2 instances could successfully send and receive private ICMP traffic.
+![Accepting the peering request from NextWork-1-vpc to NextWork-2-vpc](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-peering_88727bef)
 
----
+That only opens the path. Neither network knew to use it, so I added a route in each table, both targeting the peering connection:
 
-## In the first part of my project...
+| Route table | Destination |
+|---|---|
+| NextWork-1 | `10.2.0.0/16` |
+| NextWork-2 | `10.1.0.0/16` |
 
-### Step 1 - Set up my VPC
+![NextWork-2 public route table with 10.1.0.0/16 going to the peering connection](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-peering_4a9e8014)
 
-In this step, I will create two separate VPCs using the visual VPC wizard because establishing isolated networks with unique IPv4 CIDR blocks is required before we can build and validate a private VPC Peering connection between them.
+## Getting into server 1
 
-### Step 2 - Create a Peering Connection
+EC2 Instance Connect refused. I had left auto-assign public IP (Internet Protocol) off at launch, so the server only had a private address.
 
-In this step, I will create a VPC Peering connection between NextWork-1-VPC and NextWork-2-VPC because we need to establish a secure, private communication link that allows resources in both networks to route traffic directly using private IP addresses instead of exposing our data to the public internet.
+![Warning: No public IPv4 or IPv6 address assigned](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-peering_7685490c)
 
-### Step 3 - Update Route Tables
+I fixed that with an Elastic IP, a fixed public address I could attach to the running server.
 
-In this step, I will configure the route tables for both VPCs to point toward our newly created peering connection because establishing the connection itself does not automatically route traffic; we must explicitly instruct each network how to reach the other's unique CIDR block.
+![Allocating an Elastic IP address in ap-southeast-1](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-peering_45663498)
 
-### Step 4 - Launch EC2 Instances
+There was one more block after that. The default security group doesn't accept traffic from outside the VPC, so I allowed SSH (Secure Shell) on port 22.
 
-In this step, I will launch an EC2 instance in each VPC because we need active compute resources in both networks to generate traffic and validate that our VPC peering connection is successfully routing private data between them.
+## The ping
 
----
+My first ping, to `10.2.11.155`, lost all 287 packets.
 
-## Multi-VPC Architecture
+Server 2's security group was dropping inbound ICMP (Internet Control Message Protocol), which is what ping uses. I added a rule for All ICMP - IPv4 from `10.1.0.0/16`, then pinged its private address:
 
-I started my project by launching two separate VPCs named NextWork-1 and NextWork-2 using the visual VPC wizard in the AWS Management Console. This allowed me to quickly spin up the necessary network infrastructure, including subnets and route tables, which serves as the foundation for setting up our VPC Peering connection.
+```bash
+ping 10.2.15.117
+```
 
-The CIDR blocks for VPC 1 and VPC 2 are 10.1.0.0/16 and 10.2.0.0/16 respectively. They have to be unique because if their IPv4 CIDR blocks overlap, AWS cannot properly route traffic between them. This uniqueness is critical when setting up a VPC Peering connection, as overlapping IP address ranges would cause routing conflicts and prevent resources in separate VPCs from communicating privately.
+Replies came back in about a millisecond, over the peering connection.
 
-### I also launched 2 EC2 instances
-
-I didn't set up key pairs for these EC2 instances as we are using EC2 Instance Connect to access them, meaning AWS dynamically manages the SSH key pairs for us behind the scenes. This allows us to connect securely directly from our web browser without the administrative overhead of manually creating and managing local private key files.
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-peering_11111111)
-
----
-
-## VPC Peering
-
-A VPC peering connection is a secure networking connection established between two separate VPCs that enables them to route traffic directly and privately. By bridging these virtual networks, resources in both VPCs can communicate with each other using private IP addresses as if they were on the same local network, completely bypassing the public internet to ensure maximum security and low latency.
-
-VPCs would use peering connections to privately share databases and internal services across different development teams, facilitate secure data transfers between business units, and connect multi-tier application architectures without exposing critical resources. By routing traffic through these connections, resources can communicate directly using private IP addresses, keeping sensitive data completely off the public internet.
-
-The difference between a Requester and an Accepter in a VPC Peering connection is that the Requester is the VPC that initiates the connection by sending an invitation, whereas the Accepter is the receiving VPC that must approve the invitation before the direct, private communication link is established.
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-peering_1cbb1b88)
+![First ping with 100% packet loss, then replies from 10.2.15.117](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-peering_7a29d352)
 
 ---
 
-## Updating route tables
-
-After accepting a peering connection, my VPCs' route tables need to be updated becaAfter accepting a peering connection, my VPCs' route tables need to be updated because establishing the peering link only creates the pathway between the networks; it does not automatically configure how traffic flows. We must explicitly add a static route in each VPC's route table that maps the destination CIDR block of the peered network to the VPC Peering connection target. Without these routing rules, resources in separate VPCs will not know how to locate each other, and all inter-VPC traffic will be dropped.use...
-
-My VPCs' new routes have a destination of 10.2.0.0/16 for NextWork-1's route table (targeting VPC 2) and 10.1.0.0/16 for NextWork-2's route table (targeting VPC 1). The routes' target was our active VPC Peering connection, named VPC 1 <> VPC 2, ensuring traffic between the two virtual networks is routed directly and securely.
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-peering_4a9e8014)
-
----
-
-## In the second part of my project...
-
-### Step 5 - Use EC2 Instance Connect
-
-In this step, I will use EC2 Instance Connect to connect to my first EC2 instance and troubleshoot the resulting connection failure because the instance was launched without a public IPv4 address. Resolving this by allocating and associating an Elastic IP address will teach me how to establish secure, internet-based management access to instances hosted within a public subnet.
-
-### Step 6 - Connect to EC2 Instance 1
-
-In this step, I will attempt to connect to my EC2 instance again using EC2 Instance Connect and troubleshoot a new connection failure by editing its security group inbound rules. I am doing this because the default security group blocks all incoming traffic from outside the VPC by default, and we must explicitly allow inbound SSH traffic on port 22 to allow the service to connect over the internet.
-
-### Step 7 - Test VPC Peering
-
-In this step, I will run the ping command from Instance 1 to Instance 2 using its private IP address because we need to test if our VPC peering connection is working and troubleshoot any network security or routing blocks until both servers can communicate.
-
----
-
-## Troubleshooting Instance Connect
-
-Next, I used EC2 Instance Connect to securely log into my first EC2 instance directly from the browser because it eliminates the need to manually manage local key pairs. Since AWS dynamically handles SSH credentials behind the scenes, this approach allows me to quickly establish an SSH connection to troubleshoot and manage my resources with enhanced convenience and security.
-
-I was stopped from using EC2 Instance Connect as my EC2 instance did not have a public IPv4 address assigned to it. Because EC2 Instance Connect communicates with the server over the public internet, the connection failed because we kept the auto-assign IP option disabled during the instance launch, leaving the instance with only a private IP address inside our subnet.
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-peering_7685490c)
-
----
-
-## Elastic IP addresses
-
-To resolve this error, I set up Elastic IP addresses. Elastic IP addresses are static, public IPv4 addresses allocated to your AWS account that can be dynamically associated with any EC2 instance. Unlike default dynamic IP addresses that change whenever an instance is restarted, an Elastic IP address remains permanent, providing a reliable and persistent network address that allows us to successfully connect to our server using EC2 Instance Connect.
-
-Associating an Elastic IP address resolved the error because EC2 Instance Connect communicates with the server over the public internet, which requires the target machine to have a routeable public endpoint. Since our EC2 instance was initially launched with only a private IP address, provisioning and attaching this static, public IPv4 address provided the necessary internet pathway for AWS to establish a successful SSH connection.
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-peering_45663498)
-
----
-
-## Troubleshooting ping issues
-
-To test VPC peering, I ran the ping command followed by the target server's private IP address, specifically entering ping 10.2.15.117 within the terminal of my first EC2 instance to send test packets across the VPC peering connection.
-
-A successful ping test would validate my VPC peering connection because it proves that bi-directional routing is correctly configured in both route tables to direct private traffic through the peering connection, and that the firewalls, such as Security Groups and Network ACLs, are successfully allowing ICMP traffic to pass between the peered subnets without routing over the public internet.
-
-I had to update my second EC2 instance's security group because the default security group blocks all inbound ICMP traffic by default, which prevented the ping command sent from Instance 1 from reaching it. I added a new rule that allowed All ICMP - IPv4 traffic from the source 10.1.0.0/16, which successfully let the diagnostic packets pass through the firewall and return successful replies.
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-peering_7a29d352)
-
----
-
----
+*Project from [NextWork](http://nextwork.ai/projects/aws-networks-peering)*

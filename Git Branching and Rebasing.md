@@ -9,86 +9,55 @@
 
 ---
 
-![Image](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/91663bbf-e290-4b23-a79a-b5ecb09d033a_prbtm81h)
+I practiced the parts of Git that usually go wrong: conflicts, rebasing, and cleaning up messy commits. It took about 2 hours. At one point I lost a commit during an interactive rebase and had to get it back with `git reflog`.
 
-## Mastering Git for Professional Collaboration
+## A conflict on purpose
 
-### Project goals and motivation
+I added `conflict-practice.md` on `main` first, so both branches would start from the same file.
 
-In this project, I'm learning how to manage parallel branches, resolve merge conflicts manually, and use git rebase and interactive rebase to clean up commit history so that I can maintain a professional, linear, and readable Git repository while collaborating with development teams.
+![Pushing conflict-practice.md to main](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/91663bbf-e290-4b23-a79a-b5ecb09d033a_41zr0tj6)
 
-## Setting Up the Conflict Practice Environment
+Then I made `branch-a` and `branch-b`, changed the same line in both, and merged them. Git marks a conflict like this:
 
-### Step overview
+- `<<<<<<<` starts my version
+- `=======` separates the two
+- `>>>>>>>` ends the incoming version
 
-In this step, I'm setting up my local Cursor editor environment and initializing my Git repository with a clean working tree and starter file so that I can establish a stable, up-to-date baseline before safely practicing branch merging and conflict resolution.
+I kept both sections, workflow and tools.
 
-![Image](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/91663bbf-e290-4b23-a79a-b5ecb09d033a_41zr0tj6)
+![Log showing the resolved conflict between branch-a and branch-b](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/91663bbf-e290-4b23-a79a-b5ecb09d033a_n45dts6x)
 
-### Why create the file on main first
+## Rebase
 
-I created this file on the main branch so that all subsequent branches share a common ancestor and inherit the exact same starting content. This ensures that when I modify the same lines of this file differently on separate branches, Git will trigger a predictable merge conflict for me to safely practice resolving.
+A merge joins two branches with an extra commit. A rebase takes my commits and replays them on top of the latest `main`, so the history stays in one straight line.
 
-## Resolving a Merge Conflict
+I made a feature branch, added commits to `main` as if a teammate had pushed them, then rebased and merged. It was a fast-forward, with no merge commit.
 
-### Step overview
+![Pushing main after the rebase](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/91663bbf-e290-4b23-a79a-b5ecb09d033a_wycjar4n)
 
-In this step, I'm setting up two diverging branches that edit the exact same line of a shared file so that I can intentionally trigger a merge conflict, learn how to read Git's conflict markers, and successfully resolve and push the final unified changes to GitHub.
+I'd rebase my own branch before sharing it.
 
-### Understanding conflict markers
+## Cleaning up commits
 
-The markers show me where a merge conflict has occurred within a file. The <<<<<<< marks the start of the changes from my current local branch, often labeled as HEAD. The ======= separates my local changes from the incoming branch's changes. The >>>>>>> marks the end of the incoming changes and identifies the conflicting branch name.
+Interactive rebase lets you edit your commits before anyone sees them. I used two commands:
 
-![Image](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/91663bbf-e290-4b23-a79a-b5ecb09d033a_n45dts6x)
+- `reword` changes the message and keeps the changes.
+- `squash` folds a commit into the one before it.
 
-## Rebasing a Feature Branch for Clean Linear History
+After that, a normal push gets rejected, because my history no longer matches GitHub's. I used `--force-with-lease`. It overwrites the remote branch, but only if nobody else has pushed to it in the meantime.
 
-### Step overview
+![Diff of conflict-practice.md with new lines about interactive rebase and stash](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/91663bbf-e290-4b23-a79a-b5ecb09d033a_prbtm81h)
 
-In this step, I'm setting up a local feature branch with new commits and simulating teammate updates on the main branch so that I can execute a git rebase to replay my work on top of the latest changes and complete a clean fast-forward merge to maintain a linear commit history.
+## Stash
 
-![Image](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/91663bbf-e290-4b23-a79a-b5ecb09d033a_wycjar4n)
+`git stash` puts unfinished work aside so you can switch branches without committing it. `git stash pop` brings it back.
 
-### Rebase vs. merge explained
+I ran `git add .` afterwards and a stray file called `tash list` went into the commit with it. You can see it in the output.
 
-Rebasing works by moving a sequence of commits to a new base, which replays my branch changes directly on top of the target branch to create a linear commit history. While merging works by joining the histories of two branches together using a dedicated merge commit that preserves the exact historical path of how both branches evolved. I would choose git rebase when I want to clean up my local feature branch and keep the main timeline neat and easy to follow before sharing my work with others.
+![Commit output listing the stray "tash list" file](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/91663bbf-e290-4b23-a79a-b5ecb09d033a_otnu1qbf)
 
-## Polishing Commits with Interactive Rebase
-
-### Step overview
-
-In this step, I'm cleaning up my disorganized feature branch commits by squashing and rewording them using an interactive rebase so that my history looks streamlined, readable, and professional with a single, clear commit before opening a Pull Request on GitHub.
-
-### reword vs. squash commands
-
-Reword keeps the selected commit's file changes exactly as they are but pauses the interactive rebase process to let you edit and rewrite the commit message, while squash combines both the file changes and the commit messages of one or more commits into the parent commit directly above them to condense multiple steps into a single, clean unit of work.
-
-### Why --force-with-lease is required after rebase
-
-I needed --force-with-lease because the interactive rebase rewrote my local commit history, causing it to diverge from the remote branch on GitHub which still held my older, messy commits. Since a standard git push blocks non-fast-forward updates to prevent accidental data loss, I had to force the update; using --force-with-lease allowed me to safely overwrite the remote history only after confirming that no one else had pushed new changes to that branch in the meantime.
-
-## Saving Work-in-Progress with Git Stash
-
-![Image](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/91663bbf-e290-4b23-a79a-b5ecb09d033a_otnu1qbf)
-
-### The value of git stash in team workflows
-
-In this project extension, I learned that git stash helps when you need to switch branches urgently to fix a teammate's bug or pull the latest updates but aren't ready to commit your unfinished work. It temporarily shelves your uncommitted changes to give you a clean working tree, allowing you to address team needs without creating messy commits or losing your progress, and safely restore your work later using git stash pop.
-
-## Reflections and Takeaways
-
-### Key tools and concepts
-
-During this project, I worked extensively with tools like Git and Cursor to manage and refine my development workflow. I mastered key concepts including performing an interactive rebase to clean up history using commands like reword and squash, resolving complex merge conflicts manually, and temporarily shelving changes with git stash. Additionally, I learned how to safeguard my progress using git reflog to recover lost commits and maintain a clean, atomic commit history.
-
-### Time and challenges
-
-This project took me approximately 2 hours to complete. The most challenging part was managing a complex interactive rebase and dealing with a missing commit, which required using git reflog to safely recover my state. Manually identifying and resolving merge conflicts while keeping the commit history atomic also required a high level of focus and precision.
-
-### Looking ahead
-
-I did this project today to learn how to master advanced version control techniques, specifically executing a clean interactive rebase, manually resolving merge conflicts, and using tools like git reflog to safeguard my progress. Another skill I want to learn is how to implement automated CI/CD pipelines to integrate these branching strategies into a real-world, collaborative deployment workflow.
+Next I want to connect these branches to a CI/CD (Continuous Integration and Continuous Delivery) pipeline.
 
 ---
 
-*Built with [NextWork](https://nextwork.ai) - [View this project](https://nextwork.ai/projects/91663bbf-e290-4b23-a79a-b5ecb09d033a)*
+*Project from [NextWork](https://nextwork.ai/projects/91663bbf-e290-4b23-a79a-b5ecb09d033a)*

@@ -9,88 +9,38 @@
 
 ---
 
-## Launching VPC Resources
+I had a VPC (Virtual Private Cloud) on AWS (Amazon Web Services) with nothing running in it. I launched one server in the public subnet and one in the private subnet, then rebuilt the same kind of network with the VPC wizard to compare. About 60 minutes in total.
 
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-ec2_8ee57662)
+## The public server
 
----
+I had to change the network settings before launching the EC2 (Elastic Compute Cloud) instance: my own VPC instead of the default one, the public subnet, and auto-assign public IP (Internet Protocol) switched on. EC2 Instance Connect needs that public address to reach the server.
 
-## Introducing Today's Project!
+![NextWork Public Server running in the public subnet with a public IPv4 address](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-ec2_88727bef)
 
-### What is Amazon VPC?
+Both servers are managed over SSH (Secure Shell) on port 22, using a key pair. AWS keeps the public half on the instance and I keep the private half, saved as a `.pem` (Privacy Enhanced Mail) file.
 
-Amazon VPC is a service that lets you launch AWS resources in a logically isolated virtual network that you define, and it is useful because it gives you complete control over your virtual networking environment, including selecting your own IP address ranges, creating subnets, and configuring route tables and security groups to securely isolate and protect backend resources from direct internet access.
+## The private server
 
-### How I used Amazon VPC in this project
+This one got its own security group. The public server has to accept web traffic, and the private one shouldn't.
 
-I used Amazon VPC to design and launch an isolated virtual network featuring both public and private environments. This setup allowed me to deploy a public EC2 instance to route internet traffic and a private backend server protected by custom security groups and route tables to secure sensitive data.
+Its only inbound rule allows SSH, and the source is the public server's security group instead of an IP range. So the way in is through the public server, never straight from the internet. Auto-assign public IP is off too.
 
-### One thing I didn't expect in this project was...
+![Private server settings: public IP disabled, SSH allowed only from the public security group](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-ec2_4a9e8014)
 
-One thing I didn't expect in this project was how incredibly fast and visual the process of building an entire network could be when using the VPC wizard in the AWS Management Console. Seeing the dynamic resource map automatically link subnets, route tables, and the internet gateway in real time made the relationships between these complex networking components much easier to understand than setting them up manually.
+## The faster way
 
-### This project took me...
+Then I tried the "VPC and more" option. It creates the subnets, route tables and internet gateway in one go and draws a live map of how they connect. I didn't expect it to be this quick, and the map made the relationships much easier to see than when I set them up one by one.
 
-This project took me about 60 minutes to complete. During this time, I successfully configured my network infrastructure, launched both public and private EC2 instances, and learned how to dynamically provision an isolated network setup in minutes using the Amazon VPC wizard.
+![VPC wizard preview with 4 subnets and 3 route tables across two Availability Zones](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-ec2_1cbb1b88)
 
----
+A few things I noticed:
 
-## Setting Up Direct VM Access
+- The new VPC could reuse `10.0.0.0/16` even though my first one has it. VPCs are isolated, so it only matters if I peer them later.
+- With two Availability Zones, it only let me pick 0 or 2 public subnets. It wants one per zone, so one zone going down doesn't take out everything public.
+- It offers NAT (Network Address Translation) gateways. Those let a private subnet reach out for updates without letting anyone in. An internet gateway works both ways.
 
-Directly accessing a virtual machine means logging into and managing its operating system or software over the internet as if the physical hardware were right in front of you. Unlike using the AWS Management Console for high-level resource administration, direct access lets you open a terminal, run commands, install custom software, and modify configuration files directly on your EC2 instance.
-
-### SSH is a key method for directly accessing a VM
-
-SSH traffic (Secure Shell) means secure, encrypted communication sent over a network on port 22 to enable remote system administration. It is primarily used to securely log into and run commands on virtual servers, such as EC2 instances, ensuring that sensitive authentication credentials and command data are protected from interceptors while traveling across the internet.
-
-### To enable direct access, I set up key pairs
-
-Key pairs are secure authentication tools consisting of a public key installed on EC2 instances and a corresponding private key held by the user. They work together using cryptographic keys to verify your identity and grant direct, secure administrative access to your virtual machines over the internet without needing a traditional password.
-
-A private key's file format means the specific structure and encoding used to store cryptographic credentials so they can be parsed by compatible systems. My private key's file format was .pem (Privacy Enhanced Mail), which is the highly compatible industry-standard format used to manage credentials for securely connecting to EC2 instances.
+![VPC wizard with 6 subnets and 5 route tables across two Availability Zones](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-ec2_8ee57662)
 
 ---
 
-## Launching a public server
-
-I had to change my EC2 instance's networking settings by selecting my custom VPC, placing the instance in a public subnet, and enabling the Auto-assign public IP setting. This configuration ensures that the EC2 instance receives a reachable public IPv4 address, which is a key requirement for using EC2 Instance Connect to successfully establish a secure connection to the server.
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-ec2_88727bef)
-
----
-
-## Launching a private server
-
-My private server has its own dedicated security group because it requires highly restrictive access controls that differ from a public-facing resource. While my public server must accept general web traffic from the internet, my private server contains sensitive backend resources that must be isolated. Having a unique security group allows me to block all direct public access and limit inbound SSH traffic exclusively to trusted resources within my VPC, such as my public EC2 instance.
-
-My private server's security group's source is the NextWork Public Security Group, which means only resources associated with that specific public security group can communicate with my private instance. This configuration blocks all direct inbound SSH traffic from the public internet (0.0.0.0/0) and limits access exclusively to trusted resources within my VPC.
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-ec2_4a9e8014)
-
----
-
-## Speeding up VPC creation
-
-I used an alternative way to set up an Amazon VPC! This time, I leveraged the VPC wizard by selecting the "VPC and more" option in the AWS Management Console. This allowed me to automatically provision my entire networking infrastructure—including public and private subnets, an internet gateway, and route tables—all at once, while using the interactive resource map to immediately visualize how these resources connect.
-
-A VPC resource map is an interactive, visual tool within the AWS Management Console that dynamically displays the layout and connections within a VPC. It shows relationships between subnets, route tables, and network connections like an internet gateway, allowing developers to design, manage, and troubleshoot their cloud infrastructure at a glance.
-
-My new VPC has a CIDR block of 10.0.0.0/16. It is possible for my new VPC to have the same IPv4 CIDR block as my existing VPC because AWS VPCs are logically isolated networks by default, meaning they do not share internal routing tables or cause address conflicts unless you explicitly connect them through VPC peering.
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-ec2_1cbb1b88)
-
----
-
-## Speeding up VPC creation
-
-### Tips for using the VPC resource map
-
-When determining the number of public subnets in my VPC, I only had two options: 0 or 2. This was because the VPC wizard enforces AWS best practices for high availability and redundancy. Since I selected two Availability Zones, the wizard ensures that a public subnet is deployed in each zone, protecting my public resources from being entirely offline if a single zone experiences an outage.
-
-NAT gateways are network address translation services that allow resources in a private subnet to connect outbound to the internet for software updates and patches, while blocking unauthorized inbound connections. They differ from internet gateways, which allow bidirectional (both inbound and outbound) communication for resources residing in public subnets.
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-networks-ec2_8ee57662)
-
----
-
----
+*Project from [NextWork](http://nextwork.ai/projects/aws-networks-ec2)*

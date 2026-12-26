@@ -9,64 +9,48 @@
 
 ---
 
-## Connect a Web App to Amazon Aurora
+I had an Aurora database and a server from the last project, but nothing using them. So I put a small PHP web app on the server that saves whatever you type into the database. It took about an hour. The app was the easy part. Finding the cluster's writer endpoint in the AWS (Amazon Web Services) console took some digging.
 
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-databases-webapp_1709b26b)
+## Getting the server ready
 
----
+I connected to the EC2 (Elastic Compute Cloud) server over SSH (Secure Shell) with my key file:
 
-## Introducing Today's Project!
+```bash
+ssh -i NextWorkAuroraApp.pem ec2-user@54.174.79.138
+```
 
-### What is Amazon Aurora?
+![Logged in to the Amazon Linux 2023 server over SSH](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-databases-webapp_b7999168)
 
-Amazon Aurora is a fully managed relational database service built for the cloud that is highly compatible with MySQL and PostgreSQL. It is incredibly useful because it automates complex database management tasks such as provisioning, patching, and backups, while delivering up to five times the performance of standard databases to ensure that dynamic web applications can retrieve and store user data quickly and securely.
+Then I updated the packages and installed Apache, PHP and the PHP database connector. Apache serves whatever is in `/var/www/html`.
 
-### How I used Amazon Aurora in this project
+## Connecting it to Aurora
 
-In today's project, I used Amazon Aurora to act as the secure, relational database backend for an interactive PHP web application hosted on an Amazon EC2 instance. By connecting the web server to the Aurora writer endpoint, I enabled the application to dynamically capture and store user inputs, which I then verified in real time by querying the database cluster directly through the MySQL CLI.
+I made an `inc` folder with a file called `dbinfo.inc`. It holds the writer endpoint, username, password and database name, and the PHP page reads its connection details from there. I left that screenshot out since it shows the password.
 
-### One thing I didn't expect in this project was...
+The writer endpoint matters because the app has to save data, not only read it.
 
-One thing I didn't expect in this project was how seamless and automated the network integration is between Amazon EC2 and Amazon Aurora. I anticipated having to spend a significant amount of time manually configuring security group rules to enable traffic between our web server and database cluster, so having AWS handle that background configuration automatically was a fantastic surprise that made setting up our application pipeline much smoother.
+## The app
 
-### This project took me...
+It's one page: a form for a name and an address, and a table under it with everything saved so far.
 
-This project took me approximately 1 hour to complete. Setting up the Amazon EC2 instance and hosting the interactive PHP web application was very straightforward, while locating the Amazon Aurora database cluster's writer endpoint took a bit of careful navigation in the console. Overall, it was incredibly rewarding to watch the frontend form dynamically send and save data to the backend database in real time!
+![Sample page with an empty form and an empty table](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-databases-webapp_2709b25b)
 
----
+I added myself as the first entry, and it showed up in the table.
 
-## Creating a Web App
+![Sample page with one saved row: Marc, Bacoor](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-databases-webapp_1709b26b)
 
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-databases-webapp_b7999168)
+## Checking the database
 
-To connect to my Amazon EC2 instance, I use an SSH client like Git Bash on my Windows machine. First, I navigate to the folder where my private key, NextWorkAuroraApp.pem, is saved. After securing the file, I run the SSH command using the key file and the instance's Public IPv4 DNS address to establish a secure remote connection to my virtual server.
+The page could have been showing me anything, so I logged in to Aurora from the server with the MySQL command line and looked:
 
-To help me create my web app, I first update the package list on my Amazon EC2 instance and install the Apache web server, PHP, and the database connector module. Then, I verify that my web server is active and running so that it is ready to host and serve the application code from the /var/www/html directory and connect with my Amazon Aurora database cluster.
+```sql
+SELECT * FROM EMPLOYEES;
+```
 
----
+Same row: 1, Marc, Bacoor.
 
-## Connecting my Web App to Aurora
-
-I set up my Amazon EC2 instance's connection details to my database by creating a new configuration directory named inc and defining a new settings file called dbinfo.inc using the nano editor. Inside this file, I defined the server parameters with my Amazon Aurora database cluster's writer endpoint, the master database username, the password, and the initial database name, which allows the PHP script to successfully authenticate and route dynamic queries to our backend database.
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-databases-webapp_1709b25b)
-
----
-
-## My Web App Upgrade
-
-Next, I upgraded my web app by writing an interactive PHP script that features a clean HTML form for user inputs and a dynamic table to display stored records. This interface connects directly to our Amazon Aurora database, allowing users to submit new entries through their web browsers and immediately see the updated database records rendered on the page.
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-databases-webapp_2709b25b)
+![MySQL output showing the EMPLOYEES table and the saved row](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-databases-webapp_1409z22b)
 
 ---
 
-## Testing my Web App
-
-To make sure my web app was working correctly, I entered a test name and contact details into the web app form in my browser, and then logged into my Amazon Aurora database cluster via the MySQL CLI on my Amazon EC2 instance. Once connected, I ran a SELECT * FROM employees; query on the database table and successfully verified that the exact record I had just submitted through the frontend form was saved in the database.
-
-![Image](http://nextwork.ai/mischievous_gray_loyal_tuke/uploads/aws-databases-webapp_1409z22b)
-
----
-
----
+*Project from [NextWork](http://nextwork.ai/projects/aws-databases-webapp)*

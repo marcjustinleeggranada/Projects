@@ -9,106 +9,66 @@
 
 ---
 
-![Image](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/2a174c0b-492b-472c-b8de-11c58f71253a_g4cvohgl)
+I made mistakes in Git on purpose and then fixed them: bad commits, a deleted commit, and a bug hidden somewhere in the history. It took about 90 minutes. Getting the lost commit back was the best part.
 
-## Project Overview: Mastering Git Recovery and Debugging
+## Something to break
 
-### What this project set out to achieve
+I cloned my `git-learning-log` repo and added `undo-practice.md`.
 
-In this project, I'm learning how to undo Git commits, recover lost branches, and debug Git history so that I can confidently manage code changes, resolve complex version control mistakes, and maintain a clean and reliable repository without fear of losing my work.
+![undo-practice.md on GitHub](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/2a174c0b-492b-472c-b8de-11c58f71253a_g1082umq)
 
-## Setting Up the Repository and Environment
+Then I added four sections, one commit each. With small commits, I can undo one without touching the others.
 
-### Goals for this setup step
+![Log with a separate commit for each section](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/2a174c0b-492b-472c-b8de-11c58f71253a_rxiot185)
 
-In this step, I'm setting up Cursor, Git, and my GitHub connection to clone the project repository so that I can establish a fully functional local environment, create my starting files, and safely push them to my remote repository to begin tracking my progress.
+## Undoing a commit
 
-![Image](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/2a174c0b-492b-472c-b8de-11c58f71253a_g1082umq)
+There are two ways, and it depends on who has seen it.
 
-### Configuring Git for this project
+- `git reset` moves the branch back as if the commit never happened. I used it on a commit I hadn't pushed.
+- `git revert` adds a new commit that does the opposite. I used it on "Add incorrect workflow note", which was already on GitHub.
 
-I configured my global user name and email using git config because Git requires this identity information to authoritatively sign each commit, ensuring my work is correctly linked to my GitHub account when history is recorded.
+Using reset on something you've shared rewrites history other people already have.
 
-## Building a Meaningful Commit History
+![Log with the bad commit and its revert, both still there](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/2a174c0b-492b-472c-b8de-11c58f71253a_g4cvohgl)
 
-### Why a rich history matters for practice
+## Losing a commit
 
-In this step, I'm building a structured series of Git commits by adding four distinct documentation sections to my practice file so that I can push these sequential updates to my remote GitHub repository and verify a clean, chronological commit history.
+I committed a new section, then deleted it with a hard reset. `git log` had no trace of it.
 
-![Image](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/2a174c0b-492b-472c-b8de-11c58f71253a_rxiot185)
+`git reflog` did. It records every place `HEAD` has been, including commits no branch points to anymore. Mine was `ffe3096`.
 
-### The value of granular commits
+![git reflog still listing the deleted commit ffe3096](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/2a174c0b-492b-472c-b8de-11c58f71253a_k4mtf1ce)
 
-I committed separately because keeping my commits small and focused—a practice known as creating atomic commits—makes it much easier to track individual changes, troubleshoot errors, and safely revert specific updates in my commit history without impacting other parts of my codebase.
+I made a branch from it and merged that back:
 
-## Undoing Mistakes Safely with Reset and Revert
+```bash
+git branch recover-bisect-section ffe3096
+git merge recover-bisect-section
+```
 
-### Approach to undoing bad commits
+The push right after failed because it couldn't reach GitHub, but the commit was safe.
 
-In this step, I'm learning how to use git reset --soft and git revert so that I can safely undo both local and pushed Git commits, understand the critical differences between rewriting and preserving history, and confidently manage my commit log.
+![The recovered section, the merge, and the failed push](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/2a174c0b-492b-472c-b8de-11c58f71253a_quljmadv)
 
-### Reset vs. revert: choosing the right tool
+## Taking one fix
 
-I would use git reset when I want to undo private, local commits that have not been shared, and git revert when I need to undo changes already shared with others because reset rewrites the commit history by moving the branch pointer backward, whereas revert safely preserves the chronological timeline by creating a new commit that applies the opposite changes.
+My `feature/new-docs` branch had a typo fix stuck between two unfinished commits. Merging would have brought all of it. `git cherry-pick` copied only the fix to `main`.
 
-## Recovering Lost Commits with Git Reflog
+![The feature branch, with the typo fix between two other commits](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/2a174c0b-492b-472c-b8de-11c58f71253a_glkgbt5x)
 
-### Simulating and recovering from data loss
+## Finding a bug
 
-In this step, I'm simulating losing my progress using a hard reset and finding the SHA of the deleted commit with git reflog so that I can prove that lost work is still fully recoverable and restore it by creating a new branch.
+`git bisect` finds the commit that broke something. You give it a good commit and a bad one, and it keeps checking the middle. It pointed to "Add logging config" after a few tests.
 
-![Image](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/2a174c0b-492b-472c-b8de-11c58f71253a_k4mtf1ce)
+## Tagging a version
 
-### How reflog sees what git log cannot
+Last, I tagged `v1.0`. An annotated tag saves who made it, when and why, so it's the one to use for releases. A lightweight tag is only a name for a commit.
 
-Git reflog can find the lost commit because while git log only traverses the reachable commit history of your current branch, git reflog acts as a temporary local ledger that records every movement of the HEAD pointer—such as checkouts, resets, and commits—allowing you to pinpoint and recover orphaned commits even after they have been disconnected from your visible branch history.
+![The v1.0 tag on GitHub](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/2a174c0b-492b-472c-b8de-11c58f71253a_2r1c7yrq)
 
-![Image](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/2a174c0b-492b-472c-b8de-11c58f71253a_quljmadv)
-
-## Cherry-Picking a Hotfix Across Branches
-
-### Setting up the cherry-pick scenario
-
-In this step, I'm sIn this step, I'm setting up a feature branch containing both new features and a bug fix so that I can selectively cherry-pick only the critical bug fix commit onto my main branch, resolving the issue immediately without introducing any of my unfinished feature code.etting up... so that I can...
-
-![Image](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/2a174c0b-492b-472c-b8de-11c58f71253a_glkgbt5x)
-
-### When cherry-pick beats a full merge
-
-I would use cherry-pick instead of merge because git cherry-pick allows me to selectively apply a single, specific commit—such as an urgent bug fix—from a separate branch, whereas merging would bring over the entire branch's history, potentially pulling unfinished features or unstable code into my main branch before they are fully ready.
-
-## Hunting Down a Bug with Git Bisect
-
-### Binary search through commit history
-
-In this step, I'm using git bisect to perform a binary search through my commit history to find the exact bad commit that introduced a hidden bug, allowing me to isolate, inspect, and quickly resolve the culprit without having to manually review every single historic change.
-
-### Identifying the first bad commit
-
-Git bisect identified the commit with message "Add logging config". This was hard to find manually because the regression was a subtle logical error buried inside a massive diff across several files, making it incredibly tedious to locate by reading code, whereas git bisect used a systematic binary search to isolate the bad commit in only a few quick tests.
-
-## Tagging a Release for CI/CD Readiness
-
-![Image](https://nextwork.ai/mischievous_gray_loyal_tuke/uploads/2a174c0b-492b-472c-b8de-11c58f71253a_2r1c7yrq)
-
-### Annotated vs. lightweight tags
-
-In this project extension, I learned that annotated tags are for official public milestones and production releases because they store critical author, date, and verification metadata directly in the Git repository, while lightweight tags are for temporary, private, or local testing markers because they act as simple, un-annotated pointers to a specific commit without any additional overhead.
-
-## Reflections and Wrap-Up
-
-### Key tools and concepts from this project
-
-The key tools I used include Git, Cursor, and GitHub to set up, track, and manage my local and remote codebases. Key concepts I learnt include configuring default editors, creating atomic commits, understanding the difference between rewinding local state with git reset versus preserving public history with git revert, recovering lost work via git reflog, strategically isolating specific fixes with cherry-picking, debugging codebases efficiently with git bisect, and marking key development milestones using annotated tags.
-
-### Time and challenges
-
-This project took me approximately 90 minutes to complete. The most challenging part was mastering the distinct workflows of git reset versus git revert and configuring Cursor as my default Git editor, but recovering lost commits using git reflog made the entire experience incredibly rewarding.
-
-### Looking ahead
-
-I did this project today to learn how to safely navigate version control mistakes, recover lost work, and systematically debug repository history using tools like git reflog and git bisect. Another skill I want to learn is to master application containerization with Docker and set up automated CI/CD pipelines so I can build, test, and deploy my code securely and efficiently.
+Next up: Docker and CI/CD (Continuous Integration and Continuous Delivery).
 
 ---
 
-*Built with [NextWork](https://nextwork.ai) - [View this project](https://nextwork.ai/projects/2a174c0b-492b-472c-b8de-11c58f71253a)*
+*Project from [NextWork](https://nextwork.ai/projects/2a174c0b-492b-472c-b8de-11c58f71253a)*
