@@ -133,4 +133,4 @@ $env:PRACTICE_DB -replace ':[^:@/]+@', ':****@'
 
 The shape was right, so the password itself was wrong. Nothing else uses the practice password, so I reset it in the dashboard to letters and numbers only. Symbols like @ or # break connection strings. Then I saved the string again with the new password, opened a fresh window, and the `\copy` printed `COPY 7`.
 
-Next up is exercise 5: indexes and slow queries.
+Exercise 5, indexes and slow queries, is in [Database Indexes and Slow Queries](Database%20Indexes%20and%20Slow%20Queries.md).
