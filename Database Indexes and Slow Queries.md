@@ -119,4 +119,4 @@ An index isn't free, though. Each one slows inserts a little and takes space. On
 
 **Couldn't open the plan in Workbench.** MySQL returns the whole plan as one long cell. I right-clicked it to read it in full, but Open Value in Editor was greyed out, probably because the result is read-only. Copy Field still worked, so I copied the cell and pasted it into Notepad to read it.
 
-Next up is exercise 6: reporting queries.
+Exercise 6, reporting queries, is in [Database Reporting Queries](Database%20Reporting%20Queries.md).
