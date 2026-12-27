@@ -199,4 +199,4 @@ A uploaded a text file into A's folder. B's upload into A's folder was refused, 
 
 ## Where it ended up
 
-Practice now has the four shop tables, the notes table with all four policies back to the safe version, and the private recordings bucket with its two policies. Next up is exercise 4: cleaning that messy CSV and loading it into the shop tables.
+Practice now has the four shop tables, the notes table with all four policies back to the safe version, and the private recordings bucket with its two policies. Exercise 4, cleaning that messy CSV and loading it into the shop tables, is in [Database Data Cleanup and Imports](Database%20Data%20Cleanup%20and%20Imports.md).
