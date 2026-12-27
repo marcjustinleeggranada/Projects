@@ -99,4 +99,4 @@ The course has a stretch step: run the same four reports on my capstone POS (Poi
 
 Nothing broke this time, and every result matched what I'd worked out. I'll take that after exercise 4.
 
-Next up is exercise 7: moving a database between hosts, including MySQL to PostgreSQL.
+Exercise 7, moving a database from MySQL to PostgreSQL, is in [Database Migration from MySQL to PostgreSQL](Database%20Migration%20from%20MySQL%20to%20PostgreSQL.md).
